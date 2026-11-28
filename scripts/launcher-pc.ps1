@@ -704,6 +704,9 @@ function Get-StartLines {
     # Ryzen 5 3600 + RTX 3060 (docs/LOW-END-PCS.md).
     $patch = Join-Path $PSScriptRoot 'data-patch\all.txt'
     if (Test-Path $patch) { $more.VICTORY_DATA_PATCH = $patch }
+    # Cartes de 12 Go ou moins : les textures s'arrêtent à 80 % de la mémoire de la carte au lieu de 93 %. Les deux
+    # plantages d'une poursuite en ville (RTX 3060, 28/11) sont arrivés carte presque pleine (10 018 Mo sur 10 579).
+    if ($script:pc.VramGb -le 12) { $more.VICTORY_TEXTURE_ROOM_PERCENT = '80' }
     $lines = @('$more = @{}') + ($more.Keys | ForEach-Object { '$more.' + $_ + ' = ' + (& $q $more[$_]) })
     $up = "-Dlss $($g.dlss)"
     $fsr = Get-FsrDir
