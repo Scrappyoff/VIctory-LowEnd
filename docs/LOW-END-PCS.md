@@ -102,8 +102,9 @@ Files shipped in `scripts/data-patch/`:
 | `both.txt` | the two above together | **+1.7 fps (+17%)** |
 | `lighter-shadows.txt` | 2 sun shadow cascades instead of 4, shadow quality 2, one local light cascade | +0.9 fps measured with two more lines that broke characters (removed, see changelog); being measured again |
 | `all.txt` | NPCs + distance + shadows | **13.5 fps** (RAM at 3200) |
-| `very-short-distance.txt` | detailed models at 30% of the normal distance, grass x0.2, trees x0.3 | measuring |
-| `fewer-people.txt` | NPC schedules start at 40 m instead of 75 m, cars at 20 m, 60 schedules loaded instead of 200 | measuring |
+| `very-short-distance.txt` | detailed models at 30% of the normal distance, grass x0.2, trees x0.3 | **15.6 fps** (16.9 and 14.3) vs 12.8 for `all.txt` in the same runs, but **not usable**: coarse models next to the camera, late loading, black flicker on a hard disk |
+| `shorter-distance-plus.txt` | in between: detailed models at 45%, reflections kept at 40% | next, with picture checks |
+| `fewer-people.txt` | NPC schedules start at 40 m instead of 75 m, cars at 20 m, 60 schedules loaded instead of 200 | one run, no clear gain in the opening (few NPCs there); to measure in the open world |
 
 With the RAM at its rated 3200 MHz (XMP on), after a restart, three interleaved runs each:
 
@@ -185,6 +186,7 @@ your specs in an issue: that is how the low-end table gets filled.
 
 ## Changelog
 
+- **2026-11-28 (night)**: very short draw distance measured: +22% but coarse models and late loading on a hard disk, not kept. Next: a middle setting, then measurements in the open world after the prologue (the opening cinematic has few NPCs and little traffic).
 - **2026-11-28 (night)**: removed from the shadows patch: simpler models in shadows (characters shadowed themselves: black faces, glowing hands) and minimal hair quality (dark strands). Picture checks before keeping a patch from now on.
 - **2026-11-28 (night)**: RAM at 3200 MHz (XMP): reference 12.4 fps; shadows patch +0.9; all patches 13.5 fps average, 14.3 best run. Launcher uses `all.txt`. New: `very-short-distance.txt`, `fewer-people.txt` (being measured).
 
