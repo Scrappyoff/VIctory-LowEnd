@@ -1,6 +1,5 @@
-# PNJ et véhicules allégés : combien d'entre eux reçoivent chaque calcul coûteux
-# (gestes, visage, pas, audio, regard, IA de conduite...). Les autres restent visibles mais simplifiés.
-# Format : <avant> => <après> @ <fichier concerné> (même longueur des deux côtés).
+# Lighter NPCs and vehicles: how many of them get each costly system (gestures, face, footsteps, audio, look-at, driving AI...).
+# The others stay visible but simplified. Format: <before> => <after> @ <file> (same length on both sides).
 DesiredCount value="250" => DesiredCount value="050" @ <CEntityComponentLodManagerData>
 DesiredCount value="200" => DesiredCount value="040" @ <CEntityComponentLodManagerData>
 DesiredCount value="140" => DesiredCount value="025" @ <CEntityComponentLodManagerData>

@@ -1,4 +1,4 @@
-﻿# Low-end PCs: running the game on an average machine
+# Low-end PCs: running the game on an average machine
 
 This fork of [VIctory-NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA) has one
 goal: **a playable game on a common PC**, not on an RTX 50 with 64 GB of RAM. Everything
@@ -13,7 +13,7 @@ measured".
 
 | | |
 |---|---|
-| **Current FPS** | **12.2 fps** (opening cinematic, DLSS Performance), lower in the city |
+| **Current FPS** | **11.9 fps** with both data patches vs 10.2 without, same session (+17%); best single run 12.9 |
 | **Target** | **30 fps**, playable from start to end |
 | **Main blocker** | the CPU (see below), not the GPU |
 
@@ -27,9 +27,9 @@ The main goal is **more FPS until the game is playable** on this kind of PC. In 
 | 2 | Game constants used in place instead of copied every frame | done, +0.7 fps |
 | 3 | Launcher with presets, graphics, keys, PC check | done |
 | 4 | **Data patching**: change the game's own settings as it loads them | done (layer side) |
-| 5 | Fewer NPCs and vehicles simulated in full detail (`pnj-allege.txt`) | measuring |
-| 6 | Shorter draw distance (`lod_mult_*` in the timecycle) | next |
-| 7 | Shorter shadow and reflection distances | next |
+| 5 | Fewer NPCs and vehicles simulated in full detail (`lighter-npcs.txt`) | done, +0.7 fps |
+| 6 | Shorter draw distance, shadow and reflection distances (`shorter-distance.txt`) | done, +1.5 fps |
+| 7 | Fewer sun shadow cascades, lower shadow quality, simpler models in shadows (`lighter-shadows.txt`) | measuring next |
 | 8 | Fewer particles, smoke, distant lights | planned |
 | 9 | Hair, cloth and vehicle damage simulation budgets | looking for the files |
 | 10 | Ambient NPC and traffic population (the population files are binary, not XML) | research |
@@ -82,7 +82,7 @@ the XML settings as the game reads them**, without touching the files on disk.
 - `VICTORY_DATA_DUMP=<folder>`: writes out every settings file the game loads (to find new
   knobs). One run produces about 7,000 of them.
 
-Rule format (one per line):
+Rule format (one per line; `<tag> := <value>` sets the time-of-day values):
 
 ```text
 # replace a text with another of the same length, only in the file that holds <context>
@@ -95,7 +95,21 @@ Files shipped in `scripts/data-patch/`:
 
 | File | Effect | Measured |
 |---|---|---|
-| `pnj-allege.txt` | about 5x fewer NPCs and vehicles get gestures, facial animation, footsteps, audio and full driving AI | in progress |
+| `lighter-npcs.txt` | about 5x fewer NPCs and vehicles get gestures, facial animation, footsteps, audio and full driving AI | +0.7 fps |
+| `shorter-distance.txt` | draw distance x0.6-0.7 (buildings, vehicles, terrain), grass x0.4, sun shadows x0.5, reflections x0.4 | +1.5 fps, about 15% fewer draws |
+| `both.txt` | the two above together | **+1.7 fps (+17%)** |
+| `lighter-shadows.txt` | 2 sun shadow cascades instead of 4, shadow quality 2, simpler models in shadows, minimal hair quality | not measured yet |
+
+Measured on 2026-11-28, two interleaved runs each, same session:
+
+| Run | Reference | NPCs | Distance | Both |
+|---|---|---|---|---|
+| 1 | 10.03 | 10.79 | 12.14 | 11.96 |
+| 2 | 10.31 | 11.02 | 11.14 | 11.81 |
+| **Average** | **10.17** | **10.91** | **11.64** | **11.89** |
+
+The reference is lower than the 12.2 above because the PC had been on for a long time
+(memory pressure); only runs from the same session are compared.
 
 ## Install (without the game)
 
@@ -152,6 +166,7 @@ your specs in an issue: that is how the low-end table gets filled.
 
 ## Changelog
 
+- **2026-11-28 (evening)**: data patches measured: NPCs +0.7, distance +1.5, both +1.7 fps (+17%). `:=` rule added. Next: shadows patch, then RAM at its rated speed (XMP).
 - **2026-11-28**: DLSS Performance and constants used in place kept (12.2 fps), power plan
   tested (no gain), data patching and data dumping added to the layer.
 

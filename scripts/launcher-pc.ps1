@@ -687,6 +687,10 @@ function Get-StartLines {
     if ($mirror) { $more.VICTORY_SSD_MIRROR = $mirror.dir; $more.VICTORY_SSD_MIRROR_GB = [string]$mirror.gb }
     if ((Test-Path $keysFile) -and @($script:keys.Values | Where-Object { $_ -gt 0 })) { $more.VICTORY_KEYMAP = $keysFile }
     if ($ui.ModMenu.IsChecked) { $more.VICTORY_MODMENU = '1' }
+    # Réglages du jeu allégés au chargement (PNJ simplifiés, distance d'affichage réduite) : +17 % mesuré sur
+    # Ryzen 5 3600 + RTX 3060 (docs/LOW-END-PCS.md).
+    $patch = Join-Path $PSScriptRoot 'data-patch\both.txt'
+    if (Test-Path $patch) { $more.VICTORY_DATA_PATCH = $patch }
     $lines = @('$more = @{}') + ($more.Keys | ForEach-Object { '$more.' + $_ + ' = ' + (& $q $more[$_]) })
     $up = "-Dlss $($g.dlss)"
     $fsr = Get-FsrDir

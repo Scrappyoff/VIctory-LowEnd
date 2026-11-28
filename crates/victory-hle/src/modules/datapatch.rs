@@ -10,7 +10,8 @@
 //! A line `<name> *= <factor>` scales the time-of-day lists of the timecycle files instead:
 //! every number of `<name> 1.0000 1.0000 ...` (the tag, a space, then the values up to the
 //! next `<`) is multiplied by `<factor>` and written back in the same width. The weather
-//! modifiers (`<name>0.5 0.0`, no space) are left alone.
+//! modifiers (`<name>0.5 0.0`, no space) are left alone. `<name> := <value>` sets every
+//! number of those lists to `<value>` instead.
 
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -20,8 +21,9 @@ struct Rule {
     from: Vec<u8>,
     to: Vec<u8>,
     context: Vec<u8>,
-    /// A `*=` line: `from` is `<name> ` and the values after it are multiplied.
-    scale: Option<f64>,
+    /// A `*=` (false) or `:=` (true) line: `from` is `<name> ` and the values after it are
+    /// multiplied by, or set to, the number.
+    scale: Option<(bool, f64)>,
     hits: AtomicU64,
 }
 
@@ -36,17 +38,18 @@ fn parse(text: &str) -> Vec<Rule> {
             Some((b, c)) => (b, c.trim()),
             None => (line, ""),
         };
-        if let Some((name, factor)) = body.split_once(" *= ") {
+        let list = body.split_once(" *= ").map(|(n, f)| (n, f, false)).or_else(|| body.split_once(" := ").map(|(n, f)| (n, f, true)));
+        if let Some((name, factor, set)) = list {
             let name = name.trim().trim_start_matches('<').trim_end_matches('>');
             match factor.trim().parse::<f64>() {
                 Ok(f) if !name.is_empty() => rules.push(Rule {
                     from: format!("<{name}> ").into(),
                     to: Vec::new(),
                     context: context.into(),
-                    scale: Some(f),
+                    scale: Some((set, f)),
                     hits: AtomicU64::new(0),
                 }),
-                _ => tracing::warn!(line = n + 1, "datapatch: a '*=' line without a name or a number skipped"),
+                _ => tracing::warn!(line = n + 1, "datapatch: a '*=' or ':=' line without a name or a number skipped"),
             }
             continue;
         }
@@ -89,7 +92,7 @@ fn rules() -> &'static [Rule] {
 
 /// Multiplies each number of a space-separated list in place, keeping each one's width
 /// and decimals (`1.0000` by 0.6 is `0.6000`); one that would not fit is left alone.
-fn scale_numbers(list: &mut [u8], factor: f64) {
+fn scale_numbers(list: &mut [u8], factor: f64, set: bool) {
     let mut i = 0;
     while i < list.len() {
         if list[i].is_ascii_whitespace() {
@@ -103,7 +106,7 @@ fn scale_numbers(list: &mut [u8], factor: f64) {
         let word = &list[start..i];
         let Some(value) = std::str::from_utf8(word).ok().and_then(|w| w.parse::<f64>().ok()) else { continue };
         let decimals = word.iter().position(|&b| b == b'.').map_or(0, |d| word.len() - d - 1);
-        let text = format!("{:.*}", decimals, value * factor);
+        let text = format!("{:.*}", decimals, if set { factor } else { value * factor });
         if text.len() <= word.len() {
             let pad = word.len() - text.len();
             list[start..start + pad].fill(b' ');
@@ -120,10 +123,10 @@ fn apply_rules(rules: &[Rule], out: &mut [u8]) -> u64 {
         }
         let mut at = 0;
         while let Some(i) = find(out, &rule.from, at) {
-            if let Some(factor) = rule.scale {
+            if let Some((set, number)) = rule.scale {
                 let start = i + rule.from.len();
                 let end = out[start..].iter().position(|&b| b == b'<').map_or(out.len(), |p| start + p);
-                scale_numbers(&mut out[start..end], factor);
+                scale_numbers(&mut out[start..end], number, set);
                 at = end;
             } else {
                 out[i..i + rule.to.len()].copy_from_slice(&rule.to);
@@ -202,6 +205,10 @@ mod tests {
             keys,
             b"<lod_mult_hd> 0.6000 0.3000 0.6000</lod_mult_hd><lod_mult_hd>0.500000 0.000000</lod_mult_hd><reflection_lod_range_end> 20.0000 x</reflection_lod_range_end>".to_vec()
         );
+        let set = parse("q := 2\n");
+        let mut q = b"<q> 0.0000 0.0000</q>".to_vec();
+        apply_rules(&set, &mut q);
+        assert_eq!(q, b"<q> 2.0000 2.0000</q>".to_vec());
         assert_eq!(find(b"aab", b"ab", 0), Some(1));
         assert_eq!(find(b"ab", b"abc", 0), None);
     }

@@ -7,10 +7,11 @@ $repo = Split-Path $PSScriptRoot -Parent
 $exe = Join-Path $repo 'target\release\victory.exe'
 if (-not (Test-Path $exe)) { throw "Pas de $exe : compile d'abord (cargo build --release -p victory)." }
 $engine = Join-Path $Dest 'moteur'
-foreach ($d in $Dest, $engine, (Join-Path $engine 'target\release'), (Join-Path $engine 'scripts\leave-out'), (Join-Path $Dest 'reglages')) { New-Item -ItemType Directory -Force -Path $d | Out-Null }
+foreach ($d in $Dest, $engine, (Join-Path $engine 'target\release'), (Join-Path $engine 'scripts\leave-out'), (Join-Path $engine 'scripts\data-patch'), (Join-Path $Dest 'reglages')) { New-Item -ItemType Directory -Force -Path $d | Out-Null }
 Copy-Item $exe (Join-Path $engine 'target\release\victory.exe') -Force
 foreach ($f in 'play-foxhound.ps1', 'launcher-pc.ps1', 'ssd-hot-files.ps1') { Copy-Item (Join-Path $PSScriptRoot $f) (Join-Path $engine 'scripts') -Force }
 Copy-Item (Join-Path $PSScriptRoot 'leave-out\*.txt') (Join-Path $engine 'scripts\leave-out') -Force
+Copy-Item (Join-Path $PSScriptRoot 'data-patch\*.txt') (Join-Path $engine 'scripts\data-patch') -Force
 foreach ($f in 'LICENSE', 'README.md') { if (Test-Path (Join-Path $repo $f)) { Copy-Item (Join-Path $repo $f) $engine -Force } }
 # Les fichiers NVIDIA déjà téléchargés (DLSS, menu F1 du jeu), s'il y en a.
 if (Test-Path (Join-Path $repo 'nvidia-sdk')) { Copy-Item (Join-Path $repo 'nvidia-sdk') $engine -Recurse -Force }
