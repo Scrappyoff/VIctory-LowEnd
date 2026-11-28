@@ -185,6 +185,7 @@ your specs in an issue: that is how the low-end table gets filled.
 
 ## Changelog
 
+- **2026-11-28 (night)**: removed from the shadows patch: simpler models in shadows (characters shadowed themselves: black faces, glowing hands) and minimal hair quality (dark strands). Picture checks before keeping a patch from now on.
 - **2026-11-28 (night)**: RAM at 3200 MHz (XMP): reference 12.4 fps; shadows patch +0.9; all patches 13.5 fps average, 14.3 best run. Launcher uses `all.txt`. New: `very-short-distance.txt`, `fewer-people.txt` (being measured).
 
 - **2026-11-28 (evening)**: data patches measured: NPCs +0.7, distance +1.5, both +1.7 fps (+17%). `:=` rule added. Next: shadows patch, then RAM at its rated speed (XMP).
