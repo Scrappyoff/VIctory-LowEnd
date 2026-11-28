@@ -27,8 +27,8 @@ function Get-FsrDir { $fsrDirs | Where-Object { Test-Path (Join-Path $_ 'amd_fid
 
 # Préréglages graphiques. res : s720 (profil Series S), x1080 ou x1440 (profil Series X).
 $presets = [ordered]@{
-    min = @{ title = 'Minimum'; text = 'GTX 1660 / 6 Go de carte, 12 Go de RAM'; res = 's720'; fps = 30; particles = $false; mirrors = $false; ondemand = $true; dlss = 'performance'; fg = $false }
-    low = @{ title = 'Recommandé'; text = 'RTX 3060 / 8 à 12 Go de carte, 16 Go de RAM'; res = 's720'; fps = 30; particles = $false; mirrors = $true; ondemand = $false; dlss = 'performance'; fg = $false }
+    min = @{ title = 'Minimum'; text = 'GTX 1660 / 6 Go de carte, 12 Go de RAM'; res = 's720'; fps = 15; particles = $false; mirrors = $false; ondemand = $true; dlss = 'performance'; fg = $false }
+    low = @{ title = 'Recommandé'; text = 'RTX 3060 / 8 à 12 Go de carte, 16 Go de RAM'; res = 's720'; fps = 15; particles = $false; mirrors = $true; ondemand = $false; dlss = 'performance'; fg = $false }
     mid = @{ title = 'Qualité'; text = '12 Go de carte et 24 Go de RAM ou plus'; res = 'x1080'; fps = 30; particles = $true; mirrors = $true; ondemand = $false; dlss = 'quality'; fg = $false }
 }
 
@@ -181,6 +181,7 @@ function Get-SuggestedTier($pc) {
               </WrapPanel>
               <TextBlock Text="Limite d'images par seconde" Style="{StaticResource L}" Margin="0,8,0,8"/>
               <WrapPanel>
+                <RadioButton x:Name="Fps15" GroupName="fps" Content="15 (régulier, conseillé sur PC moyen)"/>
                 <RadioButton x:Name="Fps30" GroupName="fps" Content="30 (le rythme du jeu)"/>
                 <RadioButton x:Name="Fps60" GroupName="fps" Content="60"/>
                 <RadioButton x:Name="FpsFree" GroupName="fps" Content="Sans limite"/>
@@ -275,7 +276,7 @@ function Get-SuggestedTier($pc) {
 $win = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))
 $ui = @{}
 foreach ($n in 'Build', 'NavPlay', 'NavGfx', 'NavKeys', 'NavPc', 'PagePlay', 'PageGfx', 'PageKeys', 'PagePc', 'PlaySub', 'PlayPreset', 'PlayDetail', 'PlayWarn', 'ModMenu', 'Log',
-    'Presets', 'Custom', 'ResS', 'ResX1080', 'ResX1440', 'Fps30', 'Fps60', 'FpsFree', 'Particles', 'Mirrors', 'OnDemand', 'Fullscreen', 'DlssOff', 'DlssPerf', 'DlssBal', 'DlssQual', 'FrameGen', 'UpNote', 'GetFsr', 'Keys', 'KeysReset', 'KeysNote',
+    'Presets', 'Custom', 'ResS', 'ResX1080', 'ResX1440', 'Fps15', 'Fps30', 'Fps60', 'FpsFree', 'Particles', 'Mirrors', 'OnDemand', 'Fullscreen', 'DlssOff', 'DlssPerf', 'DlssBal', 'DlssQual', 'FrameGen', 'UpNote', 'GetFsr', 'Keys', 'KeysReset', 'KeysNote',
     'PcSub', 'Checks', 'FixPage', 'FixSsd', 'CloseApps', 'GamePath', 'PickGame', 'Summary', 'Pct', 'Step', 'Bar', 'Prep', 'Go') { $ui[$n] = $win.FindName($n) }
 
 function Add-Log([string]$t) { $ui.Log.AppendText(('[{0:HH:mm:ss}] {1}' -f (Get-Date), $t) + "`r`n"); $ui.Log.ScrollToEnd() }
@@ -321,7 +322,7 @@ function Update-Upscale {
 function Set-Gfx($g) {
     $script:applying = $true
     $ui.ResS.IsChecked = $g.res -eq 's720'; $ui.ResX1080.IsChecked = $g.res -eq 'x1080'; $ui.ResX1440.IsChecked = $g.res -eq 'x1440'
-    $ui.Fps30.IsChecked = [int]$g.fps -eq 30; $ui.Fps60.IsChecked = [int]$g.fps -eq 60; $ui.FpsFree.IsChecked = [int]$g.fps -ge 1000
+    $ui.Fps15.IsChecked = [int]$g.fps -eq 15; $ui.Fps30.IsChecked = [int]$g.fps -eq 30; $ui.Fps60.IsChecked = [int]$g.fps -eq 60; $ui.FpsFree.IsChecked = [int]$g.fps -ge 1000
     $ui.Particles.IsChecked = [bool]$g.particles; $ui.Mirrors.IsChecked = [bool]$g.mirrors; $ui.OnDemand.IsChecked = [bool]$g.ondemand
     $d = if ($script:rtx -and $g.dlss) { [string]$g.dlss } else { 'off' }
     $ui.DlssOff.IsChecked = $d -eq 'off'; $ui.DlssPerf.IsChecked = $d -eq 'performance'; $ui.DlssBal.IsChecked = $d -eq 'balanced'; $ui.DlssQual.IsChecked = $d -eq 'quality'
@@ -331,7 +332,7 @@ function Set-Gfx($g) {
 function Get-Gfx {
     @{
         res = if ($ui.ResX1440.IsChecked) { 'x1440' } elseif ($ui.ResX1080.IsChecked) { 'x1080' } else { 's720' }
-        fps = if ($ui.FpsFree.IsChecked) { 1000 } elseif ($ui.Fps60.IsChecked) { 60 } else { 30 }
+        fps = if ($ui.FpsFree.IsChecked) { 1000 } elseif ($ui.Fps60.IsChecked) { 60 } elseif ($ui.Fps15.IsChecked) { 15 } else { 30 }
         particles = [bool]$ui.Particles.IsChecked; mirrors = [bool]$ui.Mirrors.IsChecked; ondemand = [bool]$ui.OnDemand.IsChecked
         dlss = if ($ui.DlssPerf.IsChecked) { 'performance' } elseif ($ui.DlssBal.IsChecked) { 'balanced' } elseif ($ui.DlssQual.IsChecked) { 'quality' } else { 'off' }
         fg = [bool]$ui.FrameGen.IsChecked
@@ -365,7 +366,7 @@ foreach ($k in $presets.Keys) {
 }
 $first = if ($state.gfx -and $state.gfx.res) { $state.gfx } elseif ($state.tier -and $presets.Contains([string]$state.tier)) { $presets[[string]$state.tier] } else { $presets[$suggested] }
 Set-Gfx $first
-foreach ($n in 'ResS', 'ResX1080', 'ResX1440', 'Fps30', 'Fps60', 'FpsFree') { $ui[$n].Add_Checked({ if (-not $script:applying) { Save-Gfx } }) }
+foreach ($n in 'ResS', 'ResX1080', 'ResX1440', 'Fps15', 'Fps30', 'Fps60', 'FpsFree') { $ui[$n].Add_Checked({ if (-not $script:applying) { Save-Gfx } }) }
 foreach ($n in 'Particles', 'Mirrors', 'OnDemand') { $ui[$n].Add_Click({ Save-Gfx }) }
 foreach ($n in 'DlssPerf', 'DlssBal', 'DlssQual') { $ui[$n].Add_Checked({ if (-not $script:applying) { Save-Gfx } }) }
 $ui.DlssOff.Add_Checked({ if (-not $script:applying) { $ui.FrameGen.IsChecked = $false; Save-Gfx } })
