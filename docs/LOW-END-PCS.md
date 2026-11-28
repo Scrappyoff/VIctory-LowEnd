@@ -13,7 +13,7 @@ measured".
 
 | | |
 |---|---|
-| **Current FPS** | **11.9 fps** with both data patches vs 10.2 without, same session (+17%); best single run 12.9 |
+| **Current FPS** | **13.5 fps** average (best run 14.3) with RAM at 3200 MHz and all data patches; 13-19 fps in game depending on where you look |
 | **Target** | **30 fps**, playable from start to end |
 | **Main blocker** | the CPU (see below), not the GPU |
 
@@ -29,7 +29,9 @@ The main goal is **more FPS until the game is playable** on this kind of PC. In 
 | 4 | **Data patching**: change the game's own settings as it loads them | done (layer side) |
 | 5 | Fewer NPCs and vehicles simulated in full detail (`lighter-npcs.txt`) | done, +0.7 fps |
 | 6 | Shorter draw distance, shadow and reflection distances (`shorter-distance.txt`) | done, +1.5 fps |
-| 7 | Fewer sun shadow cascades, lower shadow quality, simpler models in shadows (`lighter-shadows.txt`) | measuring next |
+| 7 | Fewer sun shadow cascades, lower shadow quality, simpler models in shadows (`lighter-shadows.txt`) | done, +0.9 fps |
+| 7b | RAM at its rated speed (XMP on in the BIOS: 2133 -> 3200 MHz) | done, big gain (see below) |
+| 7c | Very short draw distance, fewer NPC schedules and cars (`very-short-distance.txt`, `fewer-people.txt`) | measuring |
 | 8 | Fewer particles, smoke, distant lights | planned |
 | 9 | Hair, cloth and vehicle damage simulation budgets | looking for the files |
 | 10 | Ambient NPC and traffic population (the population files are binary, not XML) | research |
@@ -43,7 +45,7 @@ changelog at the bottom are updated with each result.
 |---|---|
 | CPU | AMD Ryzen 5 3600 (6 cores / 12 threads) |
 | GPU | NVIDIA GeForce RTX 3060 12 GB |
-| RAM | 16 GB DDR4 at 2133 MHz (no XMP) |
+| RAM | 16 GB DDR4 3200 MHz kit (ran at 2133 until XMP was switched on, see below) |
 | Drives | SSD for Windows, game on a hard disk |
 | OS | Windows 11 |
 
@@ -98,7 +100,24 @@ Files shipped in `scripts/data-patch/`:
 | `lighter-npcs.txt` | about 5x fewer NPCs and vehicles get gestures, facial animation, footsteps, audio and full driving AI | +0.7 fps |
 | `shorter-distance.txt` | draw distance x0.6-0.7 (buildings, vehicles, terrain), grass x0.4, sun shadows x0.5, reflections x0.4 | +1.5 fps, about 15% fewer draws |
 | `both.txt` | the two above together | **+1.7 fps (+17%)** |
-| `lighter-shadows.txt` | 2 sun shadow cascades instead of 4, shadow quality 2, simpler models in shadows, minimal hair quality | not measured yet |
+| `lighter-shadows.txt` | 2 sun shadow cascades instead of 4, shadow quality 2, simpler models in shadows, minimal hair quality | +0.9 fps |
+| `all.txt` | NPCs + distance + shadows | **13.5 fps** (RAM at 3200) |
+| `very-short-distance.txt` | detailed models at 30% of the normal distance, grass x0.2, trees x0.3 | measuring |
+| `fewer-people.txt` | NPC schedules start at 40 m instead of 75 m, cars at 20 m, 60 schedules loaded instead of 200 | measuring |
+
+With the RAM at its rated 3200 MHz (XMP on), after a restart, three interleaved runs each:
+
+| Run | Reference | NPCs + distance | + shadows (`all.txt`) |
+|---|---|---|---|
+| 1 | 12.69 | 12.44 | 13.16 |
+| 2 | 11.99 | 12.95 | 13.04 |
+| 3 | 12.52 | 12.45 | 14.33 |
+| **Average** | **12.40** | **12.61** | **13.51** |
+
+**Tip for any Ryzen PC: switch XMP (or DOCP/EXPO) on in the BIOS.** Many kits run at
+2133 MHz out of the box, and on Ryzen the RAM speed also sets the CPU's internal link
+speed. Here the reference went from 10.2 to 12.4 fps (the restart helped too, so part of
+that +22% is not XMP alone).
 
 Measured on 2026-11-28, two interleaved runs each, same session:
 
@@ -165,6 +184,8 @@ The result is appended to `%LOCALAPPDATA%\victory\logs\bench-results.csv`. Post 
 your specs in an issue: that is how the low-end table gets filled.
 
 ## Changelog
+
+- **2026-11-28 (night)**: RAM at 3200 MHz (XMP): reference 12.4 fps; shadows patch +0.9; all patches 13.5 fps average, 14.3 best run. Launcher uses `all.txt`. New: `very-short-distance.txt`, `fewer-people.txt` (being measured).
 
 - **2026-11-28 (evening)**: data patches measured: NPCs +0.7, distance +1.5, both +1.7 fps (+17%). `:=` rule added. Next: shadows patch, then RAM at its rated speed (XMP).
 - **2026-11-28**: DLSS Performance and constants used in place kept (12.2 fps), power plan
