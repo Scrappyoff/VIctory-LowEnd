@@ -186,6 +186,7 @@ your specs in an issue: that is how the low-end table gets filled.
 
 ## Changelog
 
+- **2026-11-28 (late)**: merged 76 upstream commits (typed buffer format checks, pipeline saving under memory pressure, render target room, mouse and keyboard). Our crash in police chases (GPU device removed, RTX 3060) is being checked against them. Launcher: 15 fps cap option, SSD mirror sized correctly, `Diagnostic-Crash.cmd` for crash reports.
 - **2026-11-28 (night)**: very short draw distance measured: +22% but coarse models and late loading on a hard disk, not kept. Next: a middle setting, then measurements in the open world after the prologue (the opening cinematic has few NPCs and little traffic).
 - **2026-11-28 (night)**: removed from the shadows patch: simpler models in shadows (characters shadowed themselves: black faces, glowing hands) and minimal hair quality (dark strands). Picture checks before keeping a patch from now on.
 - **2026-11-28 (night)**: RAM at 3200 MHz (XMP): reference 12.4 fps; shadows patch +0.9; all patches 13.5 fps average, 14.3 best run. Launcher uses `all.txt`. New: `very-short-distance.txt`, `fewer-people.txt` (being measured).
