@@ -208,6 +208,7 @@ function Get-SuggestedTier($pc) {
               <CheckBox x:Name="Particles" Content="Particules (fumée, étincelles, éclaboussures)"/>
               <CheckBox x:Name="Mirrors" Content="Reflets des miroirs"/>
               <CheckBox x:Name="OnDemand" Content="Textures chargées à la demande (moins de mémoire, détails qui arrivent plus tard)"/>
+              <CheckBox x:Name="Tex512" Content="Textures limitées à 512 × 512 (bien moins de mémoire et de copies, image plus floue de près)"/>
               <CheckBox x:Name="Fullscreen" Content="Plein écran sans bordure" Margin="0"/>
             </StackPanel>
           </Border>
@@ -276,7 +277,7 @@ function Get-SuggestedTier($pc) {
 $win = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))
 $ui = @{}
 foreach ($n in 'Build', 'NavPlay', 'NavGfx', 'NavKeys', 'NavPc', 'PagePlay', 'PageGfx', 'PageKeys', 'PagePc', 'PlaySub', 'PlayPreset', 'PlayDetail', 'PlayWarn', 'ModMenu', 'Log',
-    'Presets', 'Custom', 'ResS', 'ResX1080', 'ResX1440', 'Fps15', 'Fps30', 'Fps60', 'FpsFree', 'Particles', 'Mirrors', 'OnDemand', 'Fullscreen', 'DlssOff', 'DlssPerf', 'DlssBal', 'DlssQual', 'FrameGen', 'UpNote', 'GetFsr', 'Keys', 'KeysReset', 'KeysNote',
+    'Presets', 'Custom', 'ResS', 'ResX1080', 'ResX1440', 'Fps15', 'Fps30', 'Fps60', 'FpsFree', 'Particles', 'Mirrors', 'OnDemand', 'Tex512', 'Fullscreen', 'DlssOff', 'DlssPerf', 'DlssBal', 'DlssQual', 'FrameGen', 'UpNote', 'GetFsr', 'Keys', 'KeysReset', 'KeysNote',
     'PcSub', 'Checks', 'FixPage', 'FixSsd', 'CloseApps', 'GamePath', 'PickGame', 'Summary', 'Pct', 'Step', 'Bar', 'Prep', 'Go') { $ui[$n] = $win.FindName($n) }
 
 function Add-Log([string]$t) { $ui.Log.AppendText(('[{0:HH:mm:ss}] {1}' -f (Get-Date), $t) + "`r`n"); $ui.Log.ScrollToEnd() }
@@ -323,7 +324,7 @@ function Set-Gfx($g) {
     $script:applying = $true
     $ui.ResS.IsChecked = $g.res -eq 's720'; $ui.ResX1080.IsChecked = $g.res -eq 'x1080'; $ui.ResX1440.IsChecked = $g.res -eq 'x1440'
     $ui.Fps15.IsChecked = [int]$g.fps -eq 15; $ui.Fps30.IsChecked = [int]$g.fps -eq 30; $ui.Fps60.IsChecked = [int]$g.fps -eq 60; $ui.FpsFree.IsChecked = [int]$g.fps -ge 1000
-    $ui.Particles.IsChecked = [bool]$g.particles; $ui.Mirrors.IsChecked = [bool]$g.mirrors; $ui.OnDemand.IsChecked = [bool]$g.ondemand
+    $ui.Particles.IsChecked = [bool]$g.particles; $ui.Mirrors.IsChecked = [bool]$g.mirrors; $ui.OnDemand.IsChecked = [bool]$g.ondemand; $ui.Tex512.IsChecked = [bool]$g.tex512
     $d = if ($script:rtx -and $g.dlss) { [string]$g.dlss } else { 'off' }
     $ui.DlssOff.IsChecked = $d -eq 'off'; $ui.DlssPerf.IsChecked = $d -eq 'performance'; $ui.DlssBal.IsChecked = $d -eq 'balanced'; $ui.DlssQual.IsChecked = $d -eq 'quality'
     $ui.FrameGen.IsChecked = $d -ne 'off' -and [bool]$g.fg
@@ -333,7 +334,7 @@ function Get-Gfx {
     @{
         res = if ($ui.ResX1440.IsChecked) { 'x1440' } elseif ($ui.ResX1080.IsChecked) { 'x1080' } else { 's720' }
         fps = if ($ui.FpsFree.IsChecked) { 1000 } elseif ($ui.Fps60.IsChecked) { 60 } elseif ($ui.Fps15.IsChecked) { 15 } else { 30 }
-        particles = [bool]$ui.Particles.IsChecked; mirrors = [bool]$ui.Mirrors.IsChecked; ondemand = [bool]$ui.OnDemand.IsChecked
+        particles = [bool]$ui.Particles.IsChecked; mirrors = [bool]$ui.Mirrors.IsChecked; ondemand = [bool]$ui.OnDemand.IsChecked; tex512 = [bool]$ui.Tex512.IsChecked
         dlss = if ($ui.DlssPerf.IsChecked) { 'performance' } elseif ($ui.DlssBal.IsChecked) { 'balanced' } elseif ($ui.DlssQual.IsChecked) { 'quality' } else { 'off' }
         fg = [bool]$ui.FrameGen.IsChecked
     }
@@ -367,7 +368,7 @@ foreach ($k in $presets.Keys) {
 $first = if ($state.gfx -and $state.gfx.res) { $state.gfx } elseif ($state.tier -and $presets.Contains([string]$state.tier)) { $presets[[string]$state.tier] } else { $presets[$suggested] }
 Set-Gfx $first
 foreach ($n in 'ResS', 'ResX1080', 'ResX1440', 'Fps15', 'Fps30', 'Fps60', 'FpsFree') { $ui[$n].Add_Checked({ if (-not $script:applying) { Save-Gfx } }) }
-foreach ($n in 'Particles', 'Mirrors', 'OnDemand') { $ui[$n].Add_Click({ Save-Gfx }) }
+foreach ($n in 'Particles', 'Mirrors', 'OnDemand', 'Tex512') { $ui[$n].Add_Click({ Save-Gfx }) }
 foreach ($n in 'DlssPerf', 'DlssBal', 'DlssQual') { $ui[$n].Add_Checked({ if (-not $script:applying) { Save-Gfx } }) }
 $ui.DlssOff.Add_Checked({ if (-not $script:applying) { $ui.FrameGen.IsChecked = $false; Save-Gfx } })
 $ui.FrameGen.Add_Click({ if ($ui.FrameGen.IsChecked -and $ui.DlssOff.IsChecked) { $script:applying = $true; $ui.DlssPerf.IsChecked = $true; $script:applying = $false }; Save-Gfx })
@@ -570,6 +571,7 @@ function Show-Play {
     $parts = @($res, $(if ($g.fps -ge 1000) { 'sans limite d''images' } else { "$($g.fps) images/s au plus" }),
         $(if ($g.particles) { 'particules' } else { 'sans particules' }), $(if ($g.mirrors) { 'reflets des miroirs' } else { 'sans reflets des miroirs' }))
     if ($g.ondemand) { $parts += 'textures à la demande' }
+    if ($g.tex512) { $parts += 'textures 512' }
     if ($g.dlss -ne 'off') { $parts += 'DLSS ' + @{ performance = 'performance'; balanced = 'équilibré'; quality = 'qualité' }[$g.dlss] }
     if ($g.fg) { $parts += 'génération d''images' }
     $ui.PlayDetail.Text = ($parts -join '  ·  ') + '  ·  ' + $(if (Test-Path $keysFile) { 'touches personnalisées' } else { 'touches d''origine' })
@@ -693,6 +695,8 @@ function Get-StartLines {
     $threads = [Environment]::ProcessorCount
     if ($threads -le 12) { $more.VICTORY_DSTORAGE_WORKERS = '4' } elseif ($threads -le 16) { $more.VICTORY_DSTORAGE_WORKERS = '6' }
     if ($g.ondemand) { $more.VICTORY_LEVELS_ON_DEMAND = '1' }
+    # Textures 512 : les niveaux plus grands ne prennent ni mémoire de la carte ni copies (demande les niveaux à la demande).
+    if ($g.tex512) { $more.VICTORY_LEVELS_ON_DEMAND = '1'; $more.VICTORY_TEXTURE_MAX = '512' }
     $leave = @(); if (-not $g.particles) { $leave += 'particules' }; if (-not $g.mirrors) { $leave += 'miroirs' }
     $more.VICTORY_LEAVE_OUT = '02384a60fda6f2d0,731a39171b568298'   # ceux que play-foxhound.ps1 laisse déjà de côté
     if ($leave) { $more.VICTORY_LEAVE_OUT_FILE = (@($leave | ForEach-Object { Join-Path $PSScriptRoot "leave-out\$_.txt" }) -join ';') }
