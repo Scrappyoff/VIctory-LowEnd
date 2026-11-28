@@ -1,3 +1,13 @@
+# VIctory LowEnd: VIctory-NVIDIA for average PCs
+
+> **This fork targets low-end and mid-range PCs.** Tested on a Ryzen 5 3600, an RTX 3060
+> 12 GB and 16 GB of RAM: **12.2 fps today, aiming for 30**. Launcher, data patching (the
+> game's own settings changed as it loads them), measured results and the install guide:
+> **[docs/LOW-END-PCS.md](docs/LOW-END-PCS.md)**. Start it with `Launcher-LowEnd.cmd`.
+>
+> Based on [trustno1-coder/VIctory-NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA);
+> the upstream README follows.
+
 # VIctory on NVIDIA
 
 > **Reporting a problem?** Please attach **both** logs from the run that went

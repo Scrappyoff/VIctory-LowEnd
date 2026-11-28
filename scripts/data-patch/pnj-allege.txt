@@ -1,0 +1,16 @@
+# PNJ et véhicules allégés : combien d'entre eux reçoivent chaque calcul coûteux
+# (gestes, visage, pas, audio, regard, IA de conduite...). Les autres restent visibles mais simplifiés.
+# Format : <avant> => <après> @ <fichier concerné> (même longueur des deux côtés).
+DesiredCount value="250" => DesiredCount value="050" @ <CEntityComponentLodManagerData>
+DesiredCount value="200" => DesiredCount value="040" @ <CEntityComponentLodManagerData>
+DesiredCount value="140" => DesiredCount value="025" @ <CEntityComponentLodManagerData>
+DesiredCount value="120" => DesiredCount value="020" @ <CEntityComponentLodManagerData>
+DesiredCount value="100" => DesiredCount value="020" @ <CEntityComponentLodManagerData>
+DesiredCount value="80" => DesiredCount value="15" @ <CEntityComponentLodManagerData>
+DesiredCount value="60" => DesiredCount value="12" @ <CEntityComponentLodManagerData>
+DesiredCount value="45" => DesiredCount value="08" @ <CEntityComponentLodManagerData>
+DesiredCount value="40" => DesiredCount value="06" @ <CEntityComponentLodManagerData>
+DesiredCount value="30" => DesiredCount value="04" @ <CEntityComponentLodManagerData>
+DesiredCount value="25" => DesiredCount value="05" @ <CEntityComponentLodManagerData>
+DesiredCount value="20" => DesiredCount value="04" @ <CEntityComponentLodManagerData>
+DesiredCount value="15" => DesiredCount value="03" @ <CEntityComponentLodManagerData>
