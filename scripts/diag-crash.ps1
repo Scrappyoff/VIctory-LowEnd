@@ -22,4 +22,7 @@ Pop-Location
 $lines = @($lines | ForEach-Object { if ($_ -match 'play-foxhound') { $_ -replace ' -More \$more', ' -Build diag -More $more' } else { $_ } })
 $lines = @($lines[0..($lines.Count - 2)]) + "`$more.VICTORY_D3D12_DRED = '1'" + $lines[-1]
 Write-Host ($lines -join "`n")
+# The game writes warnings on its error stream; with 'Stop' Windows PowerShell 5.1 turns the first one into an
+# error that ends the script.
+$ErrorActionPreference = 'Continue'
 Invoke-Expression ($lines -join "`n")
