@@ -100,7 +100,7 @@ Files shipped in `scripts/data-patch/`:
 | `lighter-npcs.txt` | about 5x fewer NPCs and vehicles get gestures, facial animation, footsteps, audio and full driving AI | +0.7 fps |
 | `shorter-distance.txt` | draw distance x0.6-0.7 (buildings, vehicles, terrain), grass x0.4, sun shadows x0.5, reflections x0.4 | +1.5 fps, about 15% fewer draws |
 | `both.txt` | the two above together | **+1.7 fps (+17%)** |
-| `lighter-shadows.txt` | 2 sun shadow cascades instead of 4, shadow quality 2, simpler models in shadows, minimal hair quality | +0.9 fps |
+| `lighter-shadows.txt` | 2 sun shadow cascades instead of 4, shadow quality 2, one local light cascade | +0.9 fps measured with two more lines that broke characters (removed, see changelog); being measured again |
 | `all.txt` | NPCs + distance + shadows | **13.5 fps** (RAM at 3200) |
 | `very-short-distance.txt` | detailed models at 30% of the normal distance, grass x0.2, trees x0.3 | measuring |
 | `fewer-people.txt` | NPC schedules start at 40 m instead of 75 m, cars at 20 m, 60 schedules loaded instead of 200 | measuring |
