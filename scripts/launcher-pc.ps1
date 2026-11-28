@@ -497,7 +497,19 @@ function Get-MirrorPlan {
     $sys = $env:SystemDrive
     if ((Get-DriveKind "$sys\") -ne 'SSD' -or $sys.Substring(0, 1) -eq (Split-Path $Exe).Substring(0, 1)) { return $null }
     $dir = "$sys\VIctorySSD\miroir"
-    $gb = [int][math]::Min(32, [math]::Floor((Get-PSDrive $sys.Substring(0, 1)).Free / 1GB - 16))
+    # La place que le miroir occupe déjà compte comme disponible pour lui (sinon il se bride en grossissant) ;
+    # 12 Go restent toujours libres pour Windows.
+    $held = 0
+    if (Test-Path $dir) {
+        if (-not ('Win.Sparse' -as [type])) {
+            Add-Type -Namespace Win -Name Sparse -MemberDefinition '[DllImport("kernel32.dll", CharSet = CharSet.Unicode)] public static extern uint GetCompressedFileSizeW(string path, out uint high);'
+        }
+        foreach ($f in Get-ChildItem $dir -File -Recurse -Force -ErrorAction SilentlyContinue) {
+            $high = [uint32]0; $low = [Win.Sparse]::GetCompressedFileSizeW($f.FullName, [ref]$high)
+            if ($low -ne [uint32]::MaxValue) { $held += [double]$high * 4294967296 + $low }
+        }
+    }
+    $gb = [int][math]::Min(32, [math]::Floor(((Get-PSDrive $sys.Substring(0, 1)).Free + $held) / 1GB - 12))
     if ($gb -lt 4 -and -not (Test-Path $dir)) { return $null }
     [pscustomobject]@{ dir = $dir; gb = [math]::Max(4, $gb); started = (Test-Path $dir) }
 }
